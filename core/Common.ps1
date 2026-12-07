@@ -1,4 +1,4 @@
-# core\Common.ps1
+﻿# core\Common.ps1
 [Console]::InputEncoding = [System.Text.Encoding]::UTF8
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
@@ -27,11 +27,15 @@ function Apply-ProxyEnvironment {
         [switch]$ForceDisable
     )
     if (-not $ForceDisable -and $Settings.proxy.enabled -and $Settings.proxy.url) {
-        $env:HTTP_PROXY = $Settings.proxy.url
+        # 大小写都设置：aria2c / curl 等工具在部分环境下优先读取小写变量
+        $env:HTTP_PROXY  = $Settings.proxy.url
         $env:HTTPS_PROXY = $Settings.proxy.url
+        $env:http_proxy  = $Settings.proxy.url
+        $env:https_proxy = $Settings.proxy.url
     } else {
-        Remove-Item Env:HTTP_PROXY -ErrorAction SilentlyContinue
-        Remove-Item Env:HTTPS_PROXY -ErrorAction SilentlyContinue
+        foreach ($v in @("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")) {
+            Remove-Item "Env:$v" -ErrorAction SilentlyContinue
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-# main.ps1
+﻿# main.ps1
 param(
     [string]$Run = ""
 )
@@ -9,6 +9,7 @@ $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\core\StrataManager.ps1"
 . "$PSScriptRoot\core\ModelDownloader.ps1"
 . "$PSScriptRoot\core\Launcher.ps1"
+. "$PSScriptRoot\core\PiManager.ps1"
 
 $settings = Get-Settings
 Apply-ProxyEnvironment -Settings $settings
@@ -22,6 +23,7 @@ if (-not [string]::IsNullOrWhiteSpace($Run)) {
         exit 1
     }
     Start-ModelWithStrata -Plugin $target -Settings $settings
+    if (-not $script:StartModelLastResult) { exit 1 }
     exit 0
 }
 
@@ -38,6 +40,10 @@ function Show-Header {
     $svcTag = if ($svc.IsRunning) { "运行中 (端口 $($svc.Port) | $($svc.Process) PID:$($svc.Pid))" } else { "未启动 (端口 $($svc.Port) 空闲)" }
     $svcColor = if ($svc.IsRunning) { "Green" } else { "Yellow" }
 
+    $pi = Get-PiStatus
+    $piTag = if ($pi.PiInstalled) { "已安装 ($($pi.PiVersionText))" } else { "未安装 (菜单 [10] 可一键安装)" }
+    $piColor = if ($pi.PiInstalled) { "Green" } else { "DarkGray" }
+
     $readyTag = "未知"
     if ($null -ne $DefaultPlugin) {
         $st = Get-ModelFilesStatus -Plugin $DefaultPlugin
@@ -50,6 +56,7 @@ function Show-Header {
     Write-Host ("   硬件基准 : {0} | {1:N0}G 内存 (当前可用 {2:N2}G) | RTX 3060 12G" -f $Settings.hardware.cpu, $totalRam, $freeRam)
     Write-Host ("   Strata   : {0}" -f $strataVer)
     Write-Host ("   服务状态 : {0}" -f $svcTag) -ForegroundColor $svcColor
+    Write-Host ("   Pi-Agent : {0}" -f $piTag) -ForegroundColor $piColor
     Write-Host ("   下载源   : {0} | 代理: {1}" -f $Settings.download.preferredSource, $proxyTag)
     if ($null -ne $DefaultPlugin) {
         Write-Host ("   默认模型 : {0} [{1}]" -f $DefaultPlugin.displayName, $readyTag) -ForegroundColor Green
@@ -65,13 +72,14 @@ while ($true) {
     Write-Host ""
     Write-Host "  [1] 一键启动默认模型 ($($defaultPlugin.id))" -ForegroundColor Green
     Write-Host "  [2] 选择模型插件并启动 (支持未来扩展更多 Qwen4 量化)"
-    Write-Host "  [3] 下载 / 校验模型文件 (当前源: $($settings.download.preferredSource))"
+    Write-Host "  [3] 下载 / 校验模型文件 (大小与完整性检查) (当前源: $($settings.download.preferredSource))"
     Write-Host "  [4] 安装 / 更新 Strata 引擎"
     Write-Host "  [5] 环境与模型目录自检 (strata / nvidia-smi / RAM / 文件)"
     Write-Host "  [6] 停止当前 Strata / llama-server 服务"
     Write-Host "  [7] 切换模型下载镜像源 (HF-Mirror / ModelScope / HuggingFace)"
     Write-Host "  [8] 开关本地代理 (当前: $(if($settings.proxy.enabled){'开启'}else{'关闭'}))"
     Write-Host "  [9] 查看 API 与客户端对接参数"
+    Write-Host "  [10] Pi-Agent 管理中心 (安装 / 同步配置与插件 / 启动)"
     Write-Host "  [0] 退出"
     Write-Host ""
 
@@ -124,6 +132,8 @@ while ($true) {
             }
             if ($null -ne $target) {
                 Invoke-ModelDownload -Plugin $target -Settings $settings | Out-Null
+            } else {
+                Write-Host "[错误] 未找到任何可用的模型插件 (plugins\models\ 目录为空)，无法下载。" -ForegroundColor Red
             }
             Wait-KeyReturn
         }
@@ -169,6 +179,9 @@ while ($true) {
                 Show-ClientIntegrationGuide -Plugin $defaultPlugin
             }
             Wait-KeyReturn
+        }
+        "10" {
+            Show-PiMenu -Settings $settings
         }
         "0" {
             exit 0

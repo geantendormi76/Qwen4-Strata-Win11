@@ -1,0 +1,22 @@
+{
+  "defaultProvider": "llama-cpp",
+  "defaultModel": "Local",
+  "defaultThinkingLevel": "high",
+  "defaultTools": [
+    "read",
+    "bash",
+    "edit",
+    "write",
+    "+powershell",
+    "+grep",
+    "+find",
+    "+ls"
+  ],
+  "packages": [
+    "npm:@reedchan/statusline",
+    "git:github.com/geantendormi76/pi-ops@v0.3.0",
+    "npm:pi-web-access-minimal",
+    "npm:@ssk_dev/rpiv-ask-user-question-lean"
+  ],
+  "enabledModels": ["llama-cpp/Local"]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "qwen4-ud-iq4xs",
+  "sortOrder": 1,
+  "enabled": true,
+  "displayName": "Qwen4-35B-A3B-UD-IQ4_XS (实测 103.9 tok/s 稳态版)",
+  "description": "适配 i5-13600FK + 32G + 3060-12G | 128K 上下文 | int8 KV | CPU视觉 | MTP | 纯P核",
+  "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+  "localDir": "C:\\dev\\models\\Qwen4-35B-A3B",
+  "files": [
+    {
+      "remotePath": "mmproj-F16.gguf",
+      "localName": "mmproj-F16.gguf",
+      "minSizeBytes": 800000000
+    },
+    {
+      "remotePath": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+      "localName": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+      "minSizeBytes": 19000000000
+    },
+    {
+      "remotePath": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+      "localName": "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+      "minSizeBytes": 10000000000
+    }
+  ],
+  "guardrails": {
+    "minFreeRamGB": 21.5,
+    "minDiskFreeGB": 35,
+    "warningMessage": "可用内存不足 21.5 GB！继续启动可能会退回 SSD 读盘模式（掉回 ~33 tok/s）。"
+  },
+  "strata": {
+    "presetName": "qwen4-iq4xs",
+    "family": "qwen4-35b-a3b",
+    "model": "ud-iq4_xs",
+    "context": "128k",
+    "kv": "int8",
+    "vision": "cpu",
+    "parallel": 1,
+    "mtp": "on",
+    "effort": "high",
+    "poolCores": "2,4,6,8,10",
+    "sets": [
+      "prefill=8192",
+      "conversation_cache_mib=512"
+    ],
+    "access": "local",
+    "port": 8080,
+    "noApiKey": true,
+    "extraArgs": []
+  }
+}

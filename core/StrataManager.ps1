@@ -1,4 +1,4 @@
-# core\StrataManager.ps1
+﻿# core\StrataManager.ps1
 
 function Test-StrataInstalled {
     return ($null -ne (Get-Command "strata" -ErrorAction SilentlyContinue))
@@ -9,10 +9,15 @@ function Get-StrataVersionText {
         return "未安装"
     }
     try {
+        # PS 5.1 + ErrorActionPreference=Stop 下，原生命令 stderr 会抛 NativeCommandError，临时降级
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
         $ver = (& strata --version 2>$null | Select-Object -First 1)
+        $ErrorActionPreference = $prevEap
         if ([string]::IsNullOrWhiteSpace($ver)) { return "已安装" }
-        return $ver.Trim()
+        return ([string]$ver).Trim()
     } catch {
+        $ErrorActionPreference = $prevEap
         return "已安装"
     }
 }
@@ -100,6 +105,17 @@ function Invoke-StrataInstallOrUpdate {
         Write-Host "       建议检查网络连通性，或在主菜单开启 7890 代理后重试。" -ForegroundColor Yellow
     } finally {
         Apply-ProxyEnvironment -Settings $Settings
+    }
+
+    # 安装器通常只写注册表 PATH，当前进程不会自动感知，这里主动刷新并回验
+    $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+    if (Test-StrataInstalled) {
+        $strataCmd = Get-Command "strata" -ErrorAction SilentlyContinue
+        Write-Host "[完成] 已检测到 strata 命令: $($strataCmd.Source)" -ForegroundColor Green
+        Write-Host ("       版本: {0}" -f (Get-StrataVersionText)) -ForegroundColor Green
+    } else {
+        Write-Host "[警告] 安装流程已结束，但当前会话仍未找到 strata 命令。" -ForegroundColor Yellow
+        Write-Host "       请关闭本窗口，重新双击 Start.bat 后再试。" -ForegroundColor Yellow
     }
 }
 

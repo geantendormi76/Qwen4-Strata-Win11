@@ -1,0 +1,6 @@
+# 锁定换行符与文本属性，防止跨机器 clone 时编码/换行漂移
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.json text eol=lf
+*.md text eol=lf

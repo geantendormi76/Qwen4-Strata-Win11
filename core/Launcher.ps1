@@ -1,4 +1,4 @@
-# core\Launcher.ps1
+﻿# core\Launcher.ps1
 
 function Show-ClientIntegrationGuide {
     param([Parameter(Mandatory = $true)]$Plugin)
@@ -18,9 +18,12 @@ function Start-ModelWithStrata {
         [Parameter(Mandatory = $true)]$Settings
     )
 
+    # 双重结果机制：返回值 [bool] + 脚本变量（调用方可不捕获输出流，避免吞掉 strata 日志）
+    $script:StartModelLastResult = $false
+
     if (-not (Test-StrataInstalled)) {
         Write-Host "[错误] 未检测到 strata 命令，请先在主菜单选择 [4] 安装 Strata 引擎。" -ForegroundColor Red
-        return
+        return $false
     }
 
     # 1. 校验模型文件是否完整
@@ -31,9 +34,9 @@ function Start-ModelWithStrata {
         $ans = Read-Host "是否立即通过 [$($Settings.download.preferredSource)] 下载补全？(Y/n)"
         if ($ans -notmatch "^[nN]$") {
             $ok = Invoke-ModelDownload -Plugin $Plugin -Settings $Settings
-            if (-not $ok) { return }
+            if (-not $ok) { return $false }
         } else {
-            return
+            return $false
         }
     }
 
@@ -66,7 +69,7 @@ function Start-ModelWithStrata {
         $choice = Read-Host "建议先关掉多余 Chrome 标签页或高占用软件，再按回车继续（输入 q 取消）"
         if ($choice -match "^[qQ]$") {
             Write-Host "[取消] 已放弃本次启动。" -ForegroundColor Yellow
-            return
+            return $false
         }
     }
 
@@ -116,4 +119,6 @@ function Start-ModelWithStrata {
     Write-Host ""
 
     & strata @launchArgs
+    $script:StartModelLastResult = $true
+    return $true
 }

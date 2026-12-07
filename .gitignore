@@ -1,0 +1,11 @@
+# 通用忽略
+*.log
+.DS_Store
+Thumbs.db
+
+# 显式反选：防止被全局 ~/.config/git/ignore 的 models/ 规则吞掉插件配置
+!plugins/
+!plugins/models/
+!plugins/models/*.json
+!plugins/pi/
+!plugins/pi/*.json

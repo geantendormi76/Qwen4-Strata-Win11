@@ -1,0 +1,46 @@
+{
+  "id": "qwen4-ud-iq3xxs",
+  "sortOrder": 2,
+  "enabled": true,
+  "displayName": "Qwen4-35B-A3B-UD-IQ3_XXS (扩展模板示例)",
+  "description": "复制本文件并改名为 xxx.json 即可在菜单中自动加载",
+  "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+  "localDir": "C:\\dev\\models\\Qwen4-35B-A3B-UD-IQ3_XXS",
+  "files": [
+    {
+      "remotePath": "mmproj-F16.gguf",
+      "localName": "mmproj-F16.gguf",
+      "minSizeBytes": 800000000
+    },
+    {
+      "remotePath": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "localName": "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "minSizeBytes": 14000000000
+    }
+  ],
+  "guardrails": {
+    "minFreeRamGB": 16.0,
+    "minDiskFreeGB": 28,
+    "warningMessage": "可用内存不足 16.0 GB，可能影响推理速度。"
+  },
+  "strata": {
+    "presetName": "qwen4-iq3xxs",
+    "family": "qwen4-35b-a3b",
+    "model": "ud-iq3_xxs",
+    "context": "128k",
+    "kv": "int8",
+    "vision": "cpu",
+    "parallel": 1,
+    "mtp": "on",
+    "effort": "high",
+    "poolCores": "2,4,6,8,10",
+    "sets": [
+      "prefill=8192",
+      "conversation_cache_mib=512"
+    ],
+    "access": "local",
+    "port": 8080,
+    "noApiKey": true,
+    "extraArgs": []
+  }
+}
