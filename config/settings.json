@@ -1,0 +1,24 @@
+{
+  "projectName": "Qwen4-Strata-Win11",
+  "defaultModelPluginId": "qwen4-ud-iq4xs",
+  "download": {
+    "preferredSource": "hf-mirror",
+    "sources": {
+      "hf-mirror": "https://hf-mirror.com",
+      "modelscope": "https://modelscope.cn/models",
+      "huggingface": "https://huggingface.co"
+    }
+  },
+  "proxy": {
+    "enabled": false,
+    "url": "http://127.0.0.1:7890"
+  },
+  "strata": {
+    "installUrl": "https://github.com/Niko1221/Strata/releases/latest/download/install.ps1"
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-13600FK",
+    "ramGB": 32,
+    "gpu": "NVIDIA GeForce RTX 3060 12GB"
+  }
+}
