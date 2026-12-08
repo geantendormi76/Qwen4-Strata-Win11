@@ -2,10 +2,10 @@
   "id": "qwen4-ud-iq4xs",
   "sortOrder": 1,
   "enabled": true,
-  "displayName": "Qwen4-35B-A3B-UD-IQ4_XS (实测 103.9 tok/s 稳态版)",
+  "displayName": "Qwen4-35B-A3B-UD-IQ4_XS (实测 130 tok/s 稳态版)",
   "description": "适配 i5-13600FK + 32G + 3060-12G | 128K 上下文 | int8 KV | CPU视觉 | MTP | 纯P核",
   "repo": "unsloth/Qwen4-35B-A3B-GGUF",
-  "localDir": "C:\\dev\\models\\Qwen4-35B-A3B",
+  "localDir": "C:\\dev\\models\\unsloth\\Qwen4-35B-A3B-UD-IQ4_XS",
   "files": [
     {
       "remotePath": "mmproj-F16.gguf",

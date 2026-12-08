@@ -1,0 +1,54 @@
+{
+  "id": "qwen4-gsq-iq3xxs",
+  "sortOrder": 2,
+  "enabled": true,
+  "managedByStrata": false,
+  "displayName": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS (256K 极速版 | ~125-150 tok/s)",
+  "description": "ISTA-DASLab 校准 + Q6_K_XL n-gram | 256K | q4_0 弹性 KV | 纯P核 + MTP",
+  "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+  "localDir": "C:\\dev\\models\\ISTA-DASLab\\Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS",
+  "files": [
+    {
+      "remotePath": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "localName": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "minSizeBytes": 15000000000
+    },
+    {
+      "remotePath": "Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf",
+      "localName": "Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf",
+      "minSizeBytes": 21000000000
+    },
+    {
+      "remotePath": "mmproj-BF16.gguf",
+      "localName": "mmproj-BF16.gguf",
+      "minSizeBytes": 850000000
+    }
+  ],
+  "guardrails": {
+    "minFreeRamGB": 20.0,
+    "minDiskFreeGB": 45,
+    "warningMessage": "可用内存不足 20.0 GB！继续启动可能会触发硬盘虚拟内存导致掉速。"
+  },
+  "strata": {
+    "presetName": "qwen4-gsq-iq3xxs",
+    "family": "qwen4-35b-a3b",
+    "model": "gsq-rco-iq3_xxs",
+    "context": "256k",
+    "kv": "q4_0",
+    "vision": "off",
+    "parallel": 1,
+    "mtp": "on",
+    "effort": "high",
+    "poolCores": "2,4,6,8,10",
+    "tune": "skip",
+    "sets": [
+      "kv-grow=1",
+      "prefill=4096",
+      "conversation_cache_mib=512"
+    ],
+    "access": "local",
+    "port": 8080,
+    "noApiKey": true,
+    "extraArgs": []
+  }
+}

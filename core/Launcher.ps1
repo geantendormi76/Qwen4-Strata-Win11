@@ -1,5 +1,7 @@
 ﻿# core\Launcher.ps1
 
+$script:StartModelLastResult = $false
+
 function Show-ClientIntegrationGuide {
     param([Parameter(Mandatory = $true)]$Plugin)
     $port = $Plugin.strata.port
@@ -18,29 +20,40 @@ function Start-ModelWithStrata {
         [Parameter(Mandatory = $true)]$Settings
     )
 
-    # 双重结果机制：返回值 [bool] + 脚本变量（调用方可不捕获输出流，避免吞掉 strata 日志）
     $script:StartModelLastResult = $false
 
     if (-not (Test-StrataInstalled)) {
         Write-Host "[错误] 未检测到 strata 命令，请先在主菜单选择 [4] 安装 Strata 引擎。" -ForegroundColor Red
-        return $false
+        return
     }
 
-    # 1. 校验模型文件是否完整
-    $fileStatus = Get-ModelFilesStatus -Plugin $Plugin
-    if (-not $fileStatus.IsReady) {
-        Write-Host "[警告] 检测到模型目录缺少文件或文件不完整：$($Plugin.localDir)" -ForegroundColor Yellow
-        $fileStatus.Details | Format-Table FileName, SizeGB, IsValid -AutoSize
-        $ans = Read-Host "是否立即通过 [$($Settings.download.preferredSource)] 下载补全？(Y/n)"
-        if ($ans -notmatch "^[nN]$") {
-            $ok = Invoke-ModelDownload -Plugin $Plugin -Settings $Settings
-            if (-not $ok) { return $false }
-        } else {
-            return $false
+    $isManaged = Test-IsManagedByStrata -Plugin $Plugin
+
+    # 1. 校验本地模型文件（Strata 托管模型由 Strata 自己拉取，仅检查系统盘空间）
+    if ($isManaged) {
+        $sysDriveLetter = $env:SystemDrive.TrimEnd(":")
+        $sysDrive = Get-PSDrive -Name $sysDriveLetter -ErrorAction SilentlyContinue
+        if ($sysDrive) {
+            $freeDiskGB = [math]::Round($sysDrive.Free / 1GB, 2)
+            Write-Host ("[磁盘检查] {0} 盘可用空间: {1:N2} GB (建议至少 {2} GB)" -f $sysDriveLetter, $freeDiskGB, $Plugin.guardrails.minDiskFreeGB) -ForegroundColor Cyan
+        }
+        Write-Host "[模式] 该模型由 Strata 内置托管（首次启动将自动下载并准备约 27GB 模型数据）。" -ForegroundColor Cyan
+    } else {
+        $fileStatus = Get-ModelFilesStatus -Plugin $Plugin
+        if (-not $fileStatus.IsReady) {
+            Write-Host "[警告] 检测到模型目录缺少文件或文件不完整：$($Plugin.localDir)" -ForegroundColor Yellow
+            $fileStatus.Details | Format-Table FileName, SizeGB, IsValid -AutoSize
+            $ans = Read-Host "是否立即通过 [$($Settings.download.preferredSource)] 下载补全？(Y/n)"
+            if ($ans -notmatch "^[nN]$") {
+                $ok = Invoke-ModelDownload -Plugin $Plugin -Settings $Settings
+                if (-not $ok) { return }
+            } else {
+                return
+            }
         }
     }
 
-    # 2. 清理可能冲突的旧进程（对齐 qwen4.ps1，并等待内存完全回收）
+    # 2. 清理可能冲突的旧进程，并等待内存完全回收
     $port = [int]$Plugin.strata.port
     $wasRunning = (Get-LocalServiceStatus -Port $port).IsRunning
     Stop-ConflictingServices -PresetName $Plugin.strata.presetName -Port $port
@@ -53,7 +66,7 @@ function Start-ModelWithStrata {
         Start-Sleep -Seconds 1
     }
 
-    # 3. 开机前物理内存门禁检测（防止差 1-2GB 悄悄退化成 33 tok/s 读盘模式）
+    # 3. 开机前物理内存门禁检测
     $freeGB = Get-SystemFreeRamGB
     $minRam = [double]$Plugin.guardrails.minFreeRamGB
     Write-Host ("[检查] 当前系统可用物理内存: {0:N2} GB (门槛: {1:N1} GB)" -f $freeGB, $minRam) -ForegroundColor Cyan
@@ -69,28 +82,50 @@ function Start-ModelWithStrata {
         $choice = Read-Host "建议先关掉多余 Chrome 标签页或高占用软件，再按回车继续（输入 q 取消）"
         if ($choice -match "^[qQ]$") {
             Write-Host "[取消] 已放弃本次启动。" -ForegroundColor Yellow
-            return $false
+            return
         }
     }
 
-    # 4. 组装完全对齐 qwen4.ps1 的 Strata 启动参数
+    # 4. 组装 Strata 启动参数（兼容原版自定义路径 & 新版托管参数）
     $s = $Plugin.strata
+    $sProps = $s.PSObject.Properties.Name
+
     $launchArgs = @(
         "launch",
         "--family", $s.family,
-        "--model", $s.model,
-        "--model-path", $Plugin.localDir,
-        "--context", $s.context,
-        "--kv", $s.kv,
-        "--vision", $s.vision,
-        "--parallel", "$($s.parallel)",
-        "--mtp", $s.mtp,
-        "--effort", $s.effort,
-        "--pool-cores", $s.poolCores
+        "--model", $s.model
     )
 
-    foreach ($kvPair in $s.sets) {
-        $launchArgs += @("--set", $kvPair)
+    if (-not $isManaged -and -not [string]::IsNullOrWhiteSpace($Plugin.localDir)) {
+        $launchArgs += @("--model-path", $Plugin.localDir)
+    }
+
+    $launchArgs += @(
+        "--context", $s.context,
+        "--kv", $s.kv,
+        "--vision", $s.vision
+    )
+
+    if ($sProps -contains "parallel" -and $null -ne $s.parallel) {
+        $launchArgs += @("--parallel", "$($s.parallel)")
+    }
+    if ($sProps -contains "mtp" -and -not [string]::IsNullOrWhiteSpace($s.mtp)) {
+        $launchArgs += @("--mtp", $s.mtp)
+    }
+    if ($sProps -contains "effort" -and -not [string]::IsNullOrWhiteSpace($s.effort)) {
+        $launchArgs += @("--effort", $s.effort)
+    }
+    if ($sProps -contains "poolCores" -and -not [string]::IsNullOrWhiteSpace($s.poolCores)) {
+        $launchArgs += @("--pool-cores", $s.poolCores)
+    }
+    if ($sProps -contains "tune" -and -not [string]::IsNullOrWhiteSpace($s.tune)) {
+        $launchArgs += @("--tune", $s.tune)
+    }
+
+    if ($sProps -contains "sets" -and $s.sets) {
+        foreach ($kvPair in $s.sets) {
+            $launchArgs += @("--set", $kvPair)
+        }
     }
 
     $launchArgs += @(
@@ -98,7 +133,7 @@ function Start-ModelWithStrata {
         "--port", "$($s.port)"
     )
 
-    if ($s.noApiKey) {
+    if (($sProps -contains "noApiKey") -and $s.noApiKey) {
         $launchArgs += "--no-api-key"
     }
 
@@ -107,8 +142,19 @@ function Start-ModelWithStrata {
         "--yes"
     )
 
-    if ($s.extraArgs -and $s.extraArgs.Count -gt 0) {
+    if (($sProps -contains "extraArgs") -and $s.extraArgs -and $s.extraArgs.Count -gt 0) {
         $launchArgs += $s.extraArgs
+    }
+
+    # 5. 设置国内镜像或代理环境（让 Strata 托管拉取直接吃全局设置）
+    $oldHfEndpoint = $env:HF_ENDPOINT
+    if ($Settings.download.preferredSource -eq "hf-mirror") {
+        $env:HF_ENDPOINT = "https://hf-mirror.com"
+        Apply-ProxyEnvironment -Settings $Settings -ForceDisable
+        Write-Host "[网络] 已为 Strata 挂载 hf-mirror 国内镜像（直连）。" -ForegroundColor DarkCyan
+    } else {
+        Remove-Item Env:HF_ENDPOINT -ErrorAction SilentlyContinue
+        Apply-ProxyEnvironment -Settings $Settings
     }
 
     Write-Host "`n[启动] 正在以稳态调优参数启动 Strata..." -ForegroundColor Green
@@ -118,7 +164,15 @@ function Start-ModelWithStrata {
     Show-ClientIntegrationGuide -Plugin $Plugin
     Write-Host ""
 
-    & strata @launchArgs
-    $script:StartModelLastResult = $true
-    return $true
+    try {
+        & strata @launchArgs
+        $script:StartModelLastResult = ($LASTEXITCODE -eq 0)
+    } finally {
+        if ($null -ne $oldHfEndpoint) {
+            $env:HF_ENDPOINT = $oldHfEndpoint
+        } else {
+            Remove-Item Env:HF_ENDPOINT -ErrorAction SilentlyContinue
+        }
+        Apply-ProxyEnvironment -Settings $Settings
+    }
 }
