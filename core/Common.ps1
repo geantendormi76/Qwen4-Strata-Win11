@@ -17,8 +17,30 @@ function Get-Settings {
 function Save-Settings {
     param([Parameter(Mandatory = $true)]$Settings)
     $json = $Settings | ConvertTo-Json -Depth 10
+    $json = Format-JsonText -Json $json
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($script:SettingsPath, $json, $utf8NoBom)
+}
+
+# Windows PowerShell 5.1 的 ConvertTo-Json 会输出奇怪的 4 空格缩进和 '":  '
+# 这里重新缩排成 2 空格，让用户能用记事本直接手改配置文件
+function Format-JsonText {
+    param([string]$Json)
+    if ([string]::IsNullOrWhiteSpace($Json)) { return $Json }
+
+    $lines = $Json -split "`r?`n"
+    $out = New-Object System.Collections.Generic.List[string]
+    $depth = 0
+    foreach ($line in $lines) {
+        $t = $line.Trim()
+        if ($t.Length -eq 0) { continue }
+        if ($t -match '^[}\]]') { $depth-- }
+        if ($depth -lt 0) { $depth = 0 }
+        $t = [regex]::Replace($t, '":\s+', '": ')
+        $out.Add((' ' * ($depth * 2)) + $t)
+        if ($t -match '[{\[]$') { $depth++ }
+    }
+    return ($out -join "`r`n")
 }
 
 function Apply-ProxyEnvironment {

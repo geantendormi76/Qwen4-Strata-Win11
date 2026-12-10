@@ -2,12 +2,16 @@
   "projectName": "Qwen4-Strata-Win11",
   "defaultModelPluginId": "qwen4-ud-iq4xs",
   "download": {
-    "preferredSource": "hf-mirror",
+    "preferredSource": "modelscope",
+    "connections": 16,
+    "chunkSize": "16M",
+    "minAcceptMBps": 2.0,
     "sources": {
       "hf-mirror": "https://hf-mirror.com",
       "modelscope": "https://modelscope.cn/models",
       "huggingface": "https://huggingface.co"
-    }
+    },
+    "autoSpeedTest": true
   },
   "proxy": {
     "enabled": false,

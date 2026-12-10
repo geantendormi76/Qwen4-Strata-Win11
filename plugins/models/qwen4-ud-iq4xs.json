@@ -10,17 +10,17 @@
     {
       "remotePath": "mmproj-F16.gguf",
       "localName": "mmproj-F16.gguf",
-      "minSizeBytes": 800000000
+      "minSizeBytes": 899283200
     },
     {
       "remotePath": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
       "localName": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
-      "minSizeBytes": 19000000000
+      "minSizeBytes": 20516282464
     },
     {
       "remotePath": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
       "localName": "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
-      "minSizeBytes": 10000000000
+      "minSizeBytes": 11520258240
     }
   ],
   "guardrails": {

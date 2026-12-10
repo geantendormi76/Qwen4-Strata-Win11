@@ -4,24 +4,24 @@
   "enabled": true,
   "managedByStrata": false,
   "displayName": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS (256K 极速版 | ~125-150 tok/s)",
-  "description": "ISTA-DASLab 校准 + Q6_K_XL n-gram | 256K | q4_0 弹性 KV | 纯P核 + MTP",
+  "description": "ISTA-DASLab 逐张量混合精度 | 256K | q4_0 弹性 KV | 纯P核 + MTP | 合计约 38 GB（含 21.8G n-gram 表）",
   "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
   "localDir": "C:\\dev\\models\\ISTA-DASLab\\Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS",
   "files": [
     {
       "remotePath": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
       "localName": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
-      "minSizeBytes": 15000000000
+      "minSizeBytes": 15537914144
     },
     {
-      "remotePath": "Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf",
-      "localName": "Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf",
-      "minSizeBytes": 21000000000
+      "remotePath": "ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf",
+      "localName": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
+      "minSizeBytes": 21760487616
     },
     {
-      "remotePath": "mmproj-BF16.gguf",
-      "localName": "mmproj-BF16.gguf",
-      "minSizeBytes": 850000000
+      "remotePath": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "localName": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "minSizeBytes": 902822048
     }
   ],
   "guardrails": {
