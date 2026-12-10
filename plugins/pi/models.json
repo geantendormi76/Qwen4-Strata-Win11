@@ -9,9 +9,9 @@
       "models": [
         {
           "id": "Local",
-          "name": "Qwen4-35B-A3B (Strata UD-IQ4_XS + Vision + 128K)",
+          "name": "Qwen4-35B-A3B (Strata GSQ-RCO-IQ3_XXS · 128K · MTP)",
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": ["text"],
           "contextWindow": 131072,
           "maxTokens": 32768,
           "compat": {
@@ -21,10 +21,10 @@
             "supportsReasoningEffort": true
           },
           "thinkingLevelMap": {
-            "off": "none",
+            "off": "off",
             "minimal": "low",
             "low": "low",
-            "medium": "medium",
+            "medium": "high",
             "high": "high",
             "xhigh": "xhigh",
             "max": "xhigh"

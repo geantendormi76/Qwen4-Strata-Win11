@@ -3,8 +3,8 @@
   "sortOrder": 2,
   "enabled": true,
   "managedByStrata": false,
-  "displayName": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS (256K 极速版 | ~125-150 tok/s)",
-  "description": "ISTA-DASLab 逐张量混合精度 | 256K | q4_0 弹性 KV | 纯P核 + MTP | 合计约 38 GB（含 21.8G n-gram 表）",
+  "displayName": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS (甜品级 | 实测 105-123 tok/s)",
+  "description": "ISTA-DASLab 逐张量混合精度 | 128K | q4_0 弹性 KV | MTP | 32G+3060-12G 实机 A/B 调优（2026-12-10）",
   "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
   "localDir": "C:\\dev\\models\\ISTA-DASLab\\Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS",
   "files": [
@@ -27,24 +27,27 @@
   "guardrails": {
     "minFreeRamGB": 20.0,
     "minDiskFreeGB": 45,
-    "warningMessage": "可用内存不足 20.0 GB！继续启动可能会触发硬盘虚拟内存导致掉速。"
+    "warningMessage": "可用内存不足 20.0 GB！专家arena 会缩小 → 显存专家缓存命中率下降 → decode 掉到 60 tok/s 以下。"
   },
   "strata": {
     "presetName": "qwen4-gsq-iq3xxs",
     "family": "qwen4-35b-a3b",
     "model": "gsq-rco-iq3_xxs",
-    "context": "256k",
+    "context": "128k",
     "kv": "q4_0",
     "vision": "off",
     "parallel": 1,
     "mtp": "on",
     "effort": "high",
-    "poolCores": "2,4,6,8,10",
     "tune": "skip",
     "sets": [
-      "kv-grow=1",
-      "prefill=4096",
-      "conversation_cache_mib=512"
+      "prefill=auto",
+      "conversation_cache_mib=512",
+      "conversation_cache_min_free_mib=2560",
+      "ram_keep_gib=0",
+      "vram_reserve_mib=768",
+      "STRATA_RAM_KEEP_GIB=0",
+      "STRATA_RESIDENT_HEADROOM_GIB=2"
     ],
     "access": "local",
     "port": 8080,

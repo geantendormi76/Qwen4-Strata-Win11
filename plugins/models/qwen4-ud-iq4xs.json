@@ -38,10 +38,14 @@
     "parallel": 1,
     "mtp": "on",
     "effort": "high",
-    "poolCores": "2,4,6,8,10",
     "sets": [
-      "prefill=8192",
-      "conversation_cache_mib=512"
+      "prefill=auto",
+      "conversation_cache_mib=512",
+      "conversation_cache_min_free_mib=2560",
+      "ram_keep_gib=0",
+      "vram_reserve_mib=768",
+      "STRATA_RAM_KEEP_GIB=0",
+      "STRATA_RESIDENT_HEADROOM_GIB=2"
     ],
     "access": "local",
     "port": 8080,
